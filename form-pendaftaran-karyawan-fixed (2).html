@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulir Pendaftaran Karyawan</title>
+<style>
+  :root{
+    --navy:#0f2337;
+    --navy-2:#16324a;
+    --steel:#3f5872;
+    --amber:#e08a1e;
+    --amber-dark:#c2740f;
+    --paper:#f6f5f1;
+    --line:#d8d4c8;
+    --ink:#1c2530;
+    --muted:#6b7280;
+    --ok:#1f7a4d;
+    --err:#b3261e;
+    --radius:4px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .topbar{
+    background:var(--navy);
+    color:#fff;
+    padding:22px 20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .topbar::after{
+    content:"";
+    position:absolute;
+    right:-40px;
+    top:-40px;
+    width:180px;
+    height:180px;
+    background:repeating-linear-gradient(45deg, var(--amber) 0 10px, transparent 10px 20px);
+    opacity:0.15;
+    transform:rotate(20deg);
+  }
+  .topbar-inner{max-width:720px;margin:0 auto;position:relative;}
+  .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    font-size:11px;
+    color:var(--amber);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  h1{font-size:22px;margin:0 0 4px;font-weight:700;}
+  .topbar p{margin:0;color:#b8c3cf;font-size:13.5px;}
+
+  .wrap{max-width:720px;margin:0 auto;padding:24px 20px 80px;}
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 20px;
+    margin-bottom:16px;
+  }
+  .section-title{
+    font-size:13px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--steel);
+    margin:0 0 16px;
+    padding-bottom:8px;
+    border-bottom:2px solid var(--amber);
+    display:inline-block;
+  }
+  .field{margin-bottom:16px;}
+  .field:last-child{margin-bottom:0;}
+  label{
+    display:block;
+    font-size:13.5px;
+    font-weight:600;
+    margin-bottom:6px;
+    color:var(--ink);
+  }
+  .req{color:var(--amber-dark);}
+  input[type=text], input[type=tel], input[type=email], input[type=number], input[type=date], select, textarea{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid #c7c2b4;
+    border-radius:var(--radius);
+    font-size:14px;
+    font-family:inherit;
+    background:#fff;
+    color:var(--ink);
+  }
+  textarea{resize:vertical;min-height:70px;}
+  input:focus, select:focus, textarea:focus{
+    outline:none;
+    border-color:var(--amber);
+    box-shadow:0 0 0 3px rgba(224,138,30,0.15);
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:560px){.row2{grid-template-columns:1fr;}}
+  .radio-group{display:flex;gap:18px;flex-wrap:wrap;}
+  .radio-opt{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;}
+  .radio-opt input{width:auto;accent-color:var(--amber-dark);}
+  .hint{font-size:12px;color:var(--muted);margin-top:5px;}
+
+  .conditional{
+    border-left:3px solid var(--amber);
+    padding-left:14px;
+    margin-top:14px;
+    animation:slideIn 0.25s ease;
+  }
+  @keyframes slideIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+  .hidden{display:none !important;}
+
+  .submit-btn{
+    width:100%;
+    background:var(--navy);
+    color:#fff;
+    border:none;
+    padding:14px;
+    font-size:15px;
+    font-weight:700;
+    border-radius:var(--radius);
+    cursor:pointer;
+    letter-spacing:0.02em;
+    transition:background 0.15s;
+  }
+  .submit-btn:hover{background:var(--navy-2);}
+  .submit-btn:disabled{background:#9aa5b1;cursor:not-allowed;}
+  .error-text{color:var(--err);font-size:12.5px;margin-top:5px;display:none;}
+  .form-error-banner{
+    background:#fdecea;border:1px solid var(--err);color:var(--err);
+    padding:12px 14px;border-radius:var(--radius);font-size:13.5px;
+    margin-bottom:16px;display:none;font-weight:600;
+  }
+  .invalid-field{border-color:var(--err) !important;box-shadow:0 0 0 3px rgba(179,38,30,0.15) !important;}
+
+  .success-screen{
+    text-align:center;
+    padding:60px 20px;
+  }
+  .success-screen .check{
+    width:56px;height:56px;border-radius:50%;
+    background:var(--ok);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 18px;font-size:28px;
+  }
+  .success-screen h2{margin:0 0 8px;font-size:20px;}
+  .success-screen p{color:var(--muted);font-size:14px;}
+
+  .admin-link{
+    text-align:center;
+    margin-top:22px;
+  }
+  .admin-link button{
+    background:none;border:none;color:var(--steel);
+    font-size:12.5px;text-decoration:underline;cursor:pointer;
+  }
+
+  /* Admin panel */
+  .admin-panel{max-width:1000px;margin:0 auto;padding:24px 20px 80px;}
+  .admin-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+  .admin-header h2{margin:0;font-size:18px;}
+  .btn-secondary{
+    background:#fff;border:1px solid var(--line);color:var(--ink);
+    padding:9px 14px;border-radius:var(--radius);font-size:13px;font-weight:600;cursor:pointer;
+  }
+  .btn-amber{
+    background:var(--amber-dark);color:#fff;border:none;
+    padding:9px 14px;border-radius:var(--radius);font-size:13px;font-weight:600;cursor:pointer;
+  }
+  table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff;}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap;}
+  th{background:var(--navy);color:#fff;position:sticky;top:0;}
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);}
+  .pw-box{max-width:340px;margin:80px auto;text-align:center;}
+  .pw-box input{margin-bottom:10px;}
+  .empty-state{text-align:center;color:var(--muted);padding:40px;font-size:13.5px;}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const CATEGORIES = {
+  "Produksi": ["Operator Produksi","Operator Mesin","Operator CNC","Operator Extruder","Operator Injeksi","Operator Crimping","Operator Giling","Operator Autocoiling","Operator Mixing","Operator Quality Control","Assembling","Cutting","Packing","Printing","Painting","Laminating","Coiling","Sablon","Sanding","Finishing","Offset","Rakit","Digital","Label","Hotseal","Rubber","Styrofoam","Produksi PP","Helper Sliting","Ekstruder","Operator Sewing","Operator Rubber","QC","QE","Cruser","Decal","Lainnya"],
+  "Gudang & Logistik": ["Gudang","Pengiriman","Logistik","Operator Barang Jadi","Operator Forklift","Lainnya"],
+  "Quality": ["Quality Control","Kepala Quality Control","Lainnya"],
+  "Kendaraan": ["Supir","Kernet","Lainnya"],
+  "Maintenance": ["Mekanik","Lainnya"],
+  "Administrasi": ["Admin Produksi","Purchasing","Marketing","Admin","Lainnya"],
+  "Umum": ["Office Boy (OB)","Office Girl (OG)","Helper","Satpam","Umum","Lainnya"],
+  "Supervisor": ["Kepala Shift","Lainnya"]
+};
+
+const SPECIAL_REQ = {
+  "Supir": "Apakah Anda memiliki SIM B2?",
+  "Operator Forklift": "Apakah Anda memiliki sertifikat/lisensi K3 Forklift?",
+  "Satpam": "Apakah Anda memiliki KTA (Kartu Tanda Anggota) Satpam?",
+  "Mekanik": "Apakah Anda memiliki sertifikat keahlian teknik/mekanik?",
+  "Operator CNC": "Apakah Anda memiliki sertifikat pelatihan operator CNC?"
+};
+
+const ADMIN_PASSWORD = "adminvarel666777";
+const STORAGE_PREFIX = "pendaftaran";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGxC3fu70ivz-GlGAOioW2tVGwPiO9eKTUiI6WLLRmCOqGND0L6lldHSgO-UJ-HTIV/exec";
+
+let state = { view: "form" }; // form | success | admin-login | admin
+
+function el(html){
+  const d = document.createElement('div');
+  d.innerHTML = html.trim();
+  return d.firstChild;
+}
+
+function renderForm(){
+  const catOptions = Object.keys(CATEGORIES).map(c=>`<option value="${c}">${c}</option>`).join('');
+  document.getElementById('app').innerHTML = `
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="eyebrow">Rekrutmen Karyawan</div>
+        <h1>Formulir Pendaftaran Karyawan</h1>
+        <p>Isi data di bawah ini dengan lengkap dan benar sesuai KTP.</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <form id="mainForm" novalidate>
+
+        <div class="card">
+          <div class="section-title">Data Pribadi</div>
+          <div class="field">
+            <label>Nama Lengkap <span class="req">*</span></label>
+            <input type="text" id="f_nama" required>
+          </div>
+          <div class="field">
+            <label>NIK <span class="req">*</span></label>
+            <input type="text" id="f_nik" required maxlength="16" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label>Jenis Kelamin <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-opt"><input type="radio" name="jk" value="Laki-laki" required> Laki-laki</label>
+              <label class="radio-opt"><input type="radio" name="jk" value="Perempuan"> Perempuan</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>Alamat Sesuai KTP <span class="req">*</span></label>
+            <textarea id="f_alamat" required></textarea>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>No. HP <span class="req">*</span></label>
+              <input type="tel" id="f_hp" required>
+            </div>
+            <div class="field">
+              <label>Email <span class="req">*</span></label>
+              <input type="email" id="f_email" required>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Tempat Lahir <span class="req">*</span></label>
+              <input type="text" id="f_tempatlahir" required>
+            </div>
+            <div class="field">
+              <label>Tanggal Lahir <span class="req">*</span></label>
+              <input type="date" id="f_tgllahir" required>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Usia</label>
+              <input type="text" id="f_usia" readonly style="background:#f0efe9;color:var(--muted);">
+              <div class="hint">Terisi otomatis setelah Tanggal Lahir diisi.</div>
+            </div>
+            <div class="field">
+              <label>Tinggi Badan (cm) <span class="req">*</span></label>
+              <input type="number" id="f_tinggi" required min="100" max="230">
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Pendidikan Terakhir <span class="req">*</span></label>
+              <select id="f_pendidikan" required>
+                <option value="">Pilih...</option>
+                <option>SD</option><option>SMP</option><option>SMA/SMK</option>
+                <option>D3</option><option>S1</option><option>S2</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Keahlian &amp; Pengalaman</div>
+          <div class="field">
+            <label>Keahlian</label>
+            <textarea id="f_keahlian" placeholder="Contoh: bisa mengoperasikan mesin jahit, memiliki SIM C, terbiasa kerja shift, dsb."></textarea>
+            <div class="hint">Boleh dikosongkan jika belum ada.</div>
+          </div>
+          <div class="field">
+            <label>Status Pengalaman Kerja <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-opt"><input type="radio" name="status_pengalaman" value="Berpengalaman" required> Berpengalaman</label>
+              <label class="radio-opt"><input type="radio" name="status_pengalaman" value="Tidak Berpengalaman"> Tidak Berpengalaman</label>
+            </div>
+          </div>
+
+          <div id="condKategori" class="conditional hidden">
+            <div class="field">
+              <label>Kategori Pengalaman <span class="req">*</span></label>
+              <select id="f_kategori">
+                <option value="">Pilih kategori...</option>
+                ${catOptions}
+              </select>
+            </div>
+            <div id="posisiContainer"></div>
+            <div id="condLainnya" class="conditional hidden">
+              <div class="field">
+                <label>Jelaskan Bagian Lainnya <span class="req">*</span></label>
+                <input type="text" id="f_lainnya">
+              </div>
+            </div>
+            <div id="condSyarat" class="conditional hidden">
+              <div class="field">
+                <label id="syaratLabel"></label>
+                <div class="radio-group">
+                  <label class="radio-opt"><input type="radio" name="syarat" value="Ya"> Ya</label>
+                  <label class="radio-opt"><input type="radio" name="syarat" value="Tidak"> Tidak</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-error-banner" id="formErrorBanner"></div>
+        <button type="button" class="submit-btn" id="submitBtn">Kirim Pendaftaran</button>
+        <div class="admin-link"><button type="button" id="toAdmin">Lihat Data (Admin)</button></div>
+      </form>
+    </div>
+  `;
+
+  const statusRadios = document.querySelectorAll('input[name=status_pengalaman]');
+  const condKategori = document.getElementById('condKategori');
+  const kategoriSelect = document.getElementById('f_kategori');
+  const posisiContainer = document.getElementById('posisiContainer');
+  const condLainnya = document.getElementById('condLainnya');
+  const condSyarat = document.getElementById('condSyarat');
+  const syaratLabel = document.getElementById('syaratLabel');
+
+  statusRadios.forEach(r => r.addEventListener('change', () => {
+    if(r.value === 'Berpengalaman' && r.checked){
+      condKategori.classList.remove('hidden');
+    } else if(r.checked){
+      condKategori.classList.add('hidden');
+      kategoriSelect.value = '';
+      posisiContainer.innerHTML = '';
+      condLainnya.classList.add('hidden');
+      condSyarat.classList.add('hidden');
+    }
+  }));
+
+  kategoriSelect.addEventListener('change', () => {
+    const cat = kategoriSelect.value;
+    condLainnya.classList.add('hidden');
+    condSyarat.classList.add('hidden');
+    if(!cat){ posisiContainer.innerHTML = ''; return; }
+    const opts = CATEGORIES[cat].map(p=>`<option value="${p}">${p}</option>`).join('');
+    posisiContainer.innerHTML = `
+      <div class="field">
+        <label>Posisi / Bagian <span class="req">*</span></label>
+        <select id="f_posisi">
+          <option value="">Pilih posisi...</option>
+          ${opts}
+        </select>
+      </div>`;
+    document.getElementById('f_posisi').addEventListener('change', (e) => {
+      const pos = e.target.value;
+      if(pos === 'Lainnya'){
+        condLainnya.classList.remove('hidden');
+      } else {
+        condLainnya.classList.add('hidden');
+      }
+      if(SPECIAL_REQ[pos]){
+        syaratLabel.textContent = SPECIAL_REQ[pos];
+        condSyarat.classList.remove('hidden');
+      } else {
+        condSyarat.classList.add('hidden');
+      }
+    });
+  });
+
+  document.getElementById('f_tgllahir').addEventListener('change', (e) => {
+    const usiaField = document.getElementById('f_usia');
+    if(!e.target.value){ usiaField.value = ''; return; }
+    const dob = new Date(e.target.value);
+    const today = new Date();
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if(m < 0 || (m === 0 && today.getDate() < dob.getDate())){ age--; }
+    usiaField.value = age >= 0 ? age + ' tahun' : '';
+  });
+
+  document.getElementById('toAdmin').addEventListener('click', () => {
+    state.view = 'admin-login';
+    render();
+  });
+
+  document.getElementById('mainForm').addEventListener('submit', (e) => e.preventDefault());
+  document.getElementById('submitBtn').addEventListener('click', handleSubmit);
+}
+
+function showFormError(msg, focusEl){
+  const banner = document.getElementById('formErrorBanner');
+  banner.textContent = msg;
+  banner.style.display = 'block';
+  banner.scrollIntoView({behavior:'smooth', block:'center'});
+  if(focusEl && focusEl.classList){
+    focusEl.classList.add('invalid-field');
+    if(typeof focusEl.focus === 'function') focusEl.focus();
+  }
+}
+
+async function handleSubmit(e){
+  e.preventDefault();
+  const form = document.getElementById('mainForm');
+
+  form.querySelectorAll('.invalid-field').forEach(f => f.classList.remove('invalid-field'));
+  const banner = document.getElementById('formErrorBanner');
+  banner.style.display = 'none';
+  banner.textContent = '';
+
+  const jk = form.querySelector('input[name=jk]:checked');
+  const statusPengalaman = form.querySelector('input[name=status_pengalaman]:checked');
+
+  if(!jk){ showFormError('Pilih Jenis Kelamin.', form.querySelector('input[name=jk]')); return; }
+  if(!statusPengalaman){ showFormError('Pilih Status Pengalaman Kerja.', form.querySelector('input[name=status_pengalaman]')); return; }
+
+  if(!form.checkValidity()){
+    const firstInvalid = form.querySelector(':invalid');
+    showFormError('Mohon lengkapi semua kolom wajib (bertanda *).', firstInvalid);
+    return;
+  }
+
+  let kategori = '', posisi = '', lainnya = '', syarat = '';
+  if(statusPengalaman.value === 'Berpengalaman'){
+    kategori = document.getElementById('f_kategori')?.value || '';
+    if(!kategori){ showFormError('Pilih Kategori Pengalaman.', document.getElementById('f_kategori')); return; }
+    const posisiSel = document.getElementById('f_posisi');
+    posisi = posisiSel?.value || '';
+    if(!posisi){ showFormError('Pilih Posisi / Bagian.', posisiSel); return; }
+    if(posisi === 'Lainnya'){
+      lainnya = document.getElementById('f_lainnya')?.value.trim() || '';
+      if(!lainnya){ showFormError('Jelaskan Bagian Lainnya.', document.getElementById('f_lainnya')); return; }
+    }
+    if(SPECIAL_REQ[posisi]){
+      const syaratRadio = form.querySelector('input[name=syarat]:checked');
+      if(!syaratRadio){ showFormError(SPECIAL_REQ[posisi], form.querySelector('input[name=syarat]')); return; }
+      syarat = syaratRadio.value;
+    }
+  }
+
+  const entry = {
+    id: 'entry_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+    submittedAt: new Date().toISOString(),
+    nama: document.getElementById('f_nama').value.trim(),
+    nik: document.getElementById('f_nik').value.trim(),
+    jenisKelamin: jk.value,
+    alamat: document.getElementById('f_alamat').value.trim(),
+    noHp: document.getElementById('f_hp').value.trim(),
+    email: document.getElementById('f_email').value.trim(),
+    tempatLahir: document.getElementById('f_tempatlahir').value.trim(),
+    tanggalLahir: document.getElementById('f_tgllahir').value,
+    usia: document.getElementById('f_usia').value,
+    pendidikan: document.getElementById('f_pendidikan').value,
+    tinggiBadan: document.getElementById('f_tinggi').value,
+    keahlian: document.getElementById('f_keahlian').value.trim(),
+    statusPengalaman: statusPengalaman.value,
+    kategori, posisi, bagianLainnya: lainnya,
+    syaratKhusus: syarat ? (SPECIAL_REQ[posisi] + ': ' + syarat) : ''
+  };
+
+  const btn = form.querySelector('.submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Mengirim...';
+
+  try{
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(entry)
+    });
+    state.view = 'success';
+    render();
+  }catch(err){
+    showFormError('Gagal mengirim data. Periksa koneksi internet Anda dan coba lagi.', null);
+    btn.disabled = false;
+    btn.textContent = 'Kirim Pendaftaran';
+  }
+}
+
+function renderSuccess(){
+  document.getElementById('app').innerHTML = `
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="eyebrow">Rekrutmen Karyawan</div>
+        <h1>Formulir Pendaftaran Karyawan</h1>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="card success-screen">
+        <div class="check">✓</div>
+        <h2>Pendaftaran Berhasil Dikirim</h2>
+        <p>Terima kasih, data Anda sudah kami terima. Tim kami akan menghubungi Anda jika lolos seleksi awal.</p>
+      </div>
+    </div>
+  `;
+}
+
+function renderAdminLogin(){
+  document.getElementById('app').innerHTML = `
+    <div class="topbar"><div class="topbar-inner"><div class="eyebrow">Admin</div><h1>Masuk Admin</h1></div></div>
+    <div class="pw-box">
+      <input type="password" id="pw" placeholder="Password admin">
+      <div class="error-text" id="pwErr" style="display:none;">Password salah.</div>
+      <button class="btn-amber" id="pwSubmit" style="width:100%;margin-top:6px;">Masuk</button>
+      <div class="admin-link" style="margin-top:14px;"><button id="backForm">← Kembali ke formulir</button></div>
+    </div>
+  `;
+  document.getElementById('pwSubmit').addEventListener('click', () => {
+    const val = document.getElementById('pw').value;
+    if(val === ADMIN_PASSWORD){
+      state.view = 'admin';
+      render();
+    } else {
+      document.getElementById('pwErr').style.display = 'block';
+    }
+  });
+  document.getElementById('backForm').addEventListener('click', () => {
+    state.view = 'form';
+    render();
+  });
+}
+
+async function renderAdmin(){
+  document.getElementById('app').innerHTML = `
+    <div class="topbar"><div class="topbar-inner"><div class="eyebrow">Admin</div><h1>Data Pendaftar</h1></div></div>
+    <div class="admin-panel">
+      <div class="card" style="max-width:560px;margin:20px auto;text-align:center;padding:36px 24px;">
+        <div class="check" style="width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px;">📊</div>
+        <h2 style="margin:0 0 10px;font-size:18px;">Data Sekarang Ada di Google Sheets</h2>
+        <p style="color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 20px;">
+          Setiap pendaftaran yang masuk langsung tersimpan otomatis ke Google Sheets Anda secara real-time.
+          Buka spreadsheet Anda untuk melihat, menyaring, atau mengunduh semua data pendaftar.
+        </p>
+        <a href="https://docs.google.com/spreadsheets/d/1oMU8skMHEAVxyWpfdocpF7mtSLEzrFyaCViYTBCdop4/edit" target="_blank" style="display:inline-block;background:var(--amber-dark);color:#fff;padding:11px 20px;border-radius:var(--radius);text-decoration:none;font-weight:700;font-size:14px;">Buka Google Sheets →</a>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn-secondary" id="backForm2">← Kembali ke Formulir</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('backForm2').addEventListener('click', () => {
+    state.view = 'form';
+    render();
+  });
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function render(){
+  if(state.view === 'form') renderForm();
+  else if(state.view === 'success') renderSuccess();
+  else if(state.view === 'admin-login') renderAdminLogin();
+  else if(state.view === 'admin') renderAdmin();
+}
+
+render();
+</script>
+</body>
+</html>
